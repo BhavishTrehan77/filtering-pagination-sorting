@@ -5,6 +5,10 @@ const getData=async(req,resp)=>{
     const data=await serviceData.getingdata(req.query)
     resp.json(data)
 }
+const getDataCursor=async(req,resp)=>{
+    const data=await serviceData.getUserWithCursor(req.query)
+    resp.json(data)
+}
 const postData=async(req,resp)=>{
     const data=await serviceData.postingdata(req.body)
     resp.json(data)
@@ -22,5 +26,6 @@ module.exports={
     getData,
     postData,
     patchData,
-    deleteData
+    deleteData,
+    getDataCursor
 }
