@@ -56,11 +56,21 @@ const deleteData=async(req,resp)=>{
     const data=await serviceData.deletingdata(req.params.id)
     resp.json(data)
 }
+const Signup=async(req,resp)=>{
+    const data=await serviceData.signup(req.body)
+    resp.json(data)
+}
+const Login=async(req,resp)=>{
+    const data=await serviceData.login(req.body.email,req.body.password)
+    resp.cookie("token",data.token).json(data)
+}
 
 module.exports={
     getData,
     postData,
     patchData,
     deleteData,
-    getDataCursor
+    getDataCursor,
+    Signup,
+    Login
 }

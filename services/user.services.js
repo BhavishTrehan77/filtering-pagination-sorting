@@ -1,4 +1,6 @@
 const { default: mongoose } = require("mongoose")
+const bcrypt=require('bcrypt')
+const jwt=require('jsonwebtoken')
 const User = require("../models/User.models")
 
 const getingdata=async(query)=>{
@@ -45,6 +47,26 @@ const patchingdata=async(id,data)=>{
 const deletingdata=async(id)=>{
     return await User.findByIdAndDelete(id)
 }
+const signup=async(data)=>{
+    return await User.create(data)
+}
+const login=async(email,password)=>{
+    const user=await User.findOne({email})
+    if(!user){
+        throw new Error("user not found")
+    }
+    const isMatch=await bcrypt.compare(password,user.password)
+    if(!isMatch){
+        throw new Error("password missmatched")
+    }
+    const token=jwt.sign({_id:user.id,role:user.role},"secretkey")
+    if(!token){
+        throw new Error("token missmatched not found")
+    }
+    return{
+        user,token
+    }
+}
 
 
 module.exports={
@@ -52,5 +74,7 @@ module.exports={
     postingdata,
     patchingdata,
     deletingdata,
-    getUserWithCursor
+    getUserWithCursor,
+    signup,
+    login
 }
