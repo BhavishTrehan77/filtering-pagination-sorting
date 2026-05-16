@@ -1,0 +1,26 @@
+const serviceData=require('../services/user.services')
+
+
+const getData=async(req,resp)=>{
+    const data=await serviceData.getingdata(req.query)
+    resp.json(data)
+}
+const postData=async(req,resp)=>{
+    const data=await serviceData.postingdata(req.body)
+    resp.json(data)
+}
+const patchData=async(req,resp)=>{
+    const data=await serviceData.patchingdata(req.params.id,req.body)
+    resp.json(data)
+}
+const deleteData=async(req,resp)=>{
+    const data=await serviceData.deletingdata(req.params.id)
+    resp.json(data)
+}
+
+module.exports={
+    getData,
+    postData,
+    patchData,
+    deleteData
+}
