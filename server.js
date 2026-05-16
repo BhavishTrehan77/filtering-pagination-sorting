@@ -2,6 +2,7 @@ require('dotenv').config()
 const express=require('express')
 const mongoose=require('mongoose')
 const router = require('./routes/user.routes')
+const {body}=require('express-validator')
 const app=express()
 app.use(express.json())
 
@@ -13,9 +14,13 @@ async function connectDB(){
 }
 connectDB()
 
+const validation=[
+    body('name').notEmpty().withMessage("Name is required").isLength({min:3,max:20}).withMessage("Name must be between 3 to 20"),
+    body('email').isEmail().withMessage("Invalid email formaat").notEmpty().withMessage("email si required "),
+    body('password').notEmpty().withMessage("Password is required").isLength({min:6}).withMessage("password must be atleast 6 character long")
+]
 
-
-app.use("/api/v1/data",router)
+app.use("/api/v1/data",validation,router)
 
 
 
