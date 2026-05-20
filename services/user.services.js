@@ -59,12 +59,29 @@ const login=async(email,password)=>{
     if(!isMatch){
         throw new Error("password missmatched")
     }
-    const token=jwt.sign({_id:user.id,role:user.role},"secretkey")
-    if(!token){
-        throw new Error("token missmatched not found")
-    }
+    const accessToken=jwt.sign(
+        {
+            id:user._id,role:user.role
+        },
+        "secretkey",
+        {expiresIn:"10s"}
+    )
+    const refreshToken=jwt.sign(
+        {
+            id:user._id
+        },
+        "refsecretkey",
+        {
+            expiresIn:"7d"
+        }
+    )
+    user.refreshToken=refreshToken
+    await user.save()
     return{
-        user,token
+        success:true,
+        accessToken,
+        refreshToken,
+        user
     }
 }
 

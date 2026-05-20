@@ -1,5 +1,7 @@
 const serviceData=require('../services/user.services')
 const {validationResult}=require('express-validator')
+const jwt=require('jsonwebtoken')
+const User = require('../models/User.models')
 
 const getData=async(req,resp)=>{
     const errors=validationResult(req)
@@ -62,7 +64,64 @@ const Signup=async(req,resp)=>{
 }
 const Login=async(req,resp)=>{
     const data=await serviceData.login(req.body.email,req.body.password)
-    resp.cookie("token",data.token).json(data)
+    resp.cookie("refreshToken",data.refreshToken,{
+         httpOnly:true,
+        secure:false,
+        sameSite:"strict"
+    }).json(data)
+}
+const RefreshToken=async(req,resp)=>{
+
+    try{
+
+        const refreshToken=req.cookies.refreshToken
+
+        if(!refreshToken){
+            return resp.status(401).json({
+                success:false,
+                message:"No refresh token"
+            })
+        }
+
+        const decoded=jwt.verify(
+            refreshToken,
+            "refsecretkey"
+        )
+
+        const user=await User.findById(decoded.id)
+
+        if(!user || user.refreshToken!==refreshToken){
+            return resp.status(403).json({
+                success:false,
+                message:"Invalid refresh token"
+            })
+        }
+
+        // NEW ACCESS TOKEN
+        const newAccessToken=jwt.sign(
+            {
+                id:user._id,
+                role:user.role
+            },
+            "secretkey",
+            {
+                expiresIn:"15m"
+            }
+        )
+
+        resp.json({
+            success:true,
+            accessToken:newAccessToken
+        })
+
+    }catch(err){
+
+        resp.status(500).json({
+            success:false,
+            message:err.message
+        })
+
+    }
 }
 
 module.exports={
@@ -72,5 +131,6 @@ module.exports={
     deleteData,
     getDataCursor,
     Signup,
-    Login
+    Login,
+    RefreshToken
 }

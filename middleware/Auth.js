@@ -19,7 +19,7 @@ const Auth=async(req,resp,next)=>{
     }catch(err){
         resp.json({
             success:false,
-            err:err.array()
+            err:err.message
         })
     }
 
